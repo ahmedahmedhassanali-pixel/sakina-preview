@@ -679,8 +679,8 @@
       html = '<div class="space-y-2">' +
         '<div class="flex items-start gap-3">' +
         '<div class="w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0" style="background:rgba(18,33,29,0.10);color:var(--foreground)">🔇</div>' +
-        '<div class="min-w-0 flex-1"><div class="text-sm font-bold">الوضع الصامت مفعّل — ' + silentModeLabel() + '</div>' +
-        '<div class="text-xs text-[var(--muted-foreground)] mt-0.5">' + (sim.stage === 'silent_hold' ? 'انتهت المدة وإعادة الرنين موقوفة' : 'سيُعاد الرنين تلقائياً بعد انتهاء المدة') + '</div></div>' +
+        '<div class="min-w-0 flex-1"><div class="text-sm font-bold">الوضع الصامت مفعّل</div>' +
+        '<div class="text-xs text-[var(--muted-foreground)] mt-0.5">' + silentModeLabel() + ' — ' + (sim.stage === 'silent_hold' ? 'انتهت المدة وإعادة الرنين موقوفة' : 'سيُعاد الرنين تلقائياً بعد انتهاء المدة') + '</div></div>' +
         '<div class="text-sm font-bold tabular shrink-0">' + ms(sim.remaining * 1000) + '</div></div>' +
         '<div class="h-1.5 rounded-full overflow-hidden" style="background:var(--border)"><div style="width:' + pct + '%;height:100%;background:var(--primary);transition:width .2s linear"></div></div>' +
         '<div class="flex items-center justify-between text-[10px] text-[var(--muted-foreground)]">' +
