@@ -1,7 +1,7 @@
 {
- "version": "1.3",
- "apk": "https://ahmedahmedhassanali-pixel.github.io/sakina-preview/apk/sakina-1.3.apk",
- "notes": "تشخيص كامل لصلاحية عدم الإزعاج ونتيجة تحويل الصامت",
- "sha256": "9538984225d718ce36bc0818e92016bd4761cca2ef3a4e01a62807b3d20ef38b",
- "size": 996504
+ "version": "1.4",
+ "apk": "https://ahmedahmedhassanali-pixel.github.io/sakina-preview/apk/sakina-1.4.apk",
+ "notes": "قراءة الصلاحيات الحقيقية + تشخيص كامل للصامت + إزالة كلمة المعاينة",
+ "sha256": "646dad3b990475de9a502c6bd725f7cba8372b100859b228c2ea6dc8c8352006",
+ "size": 1000600
 }
