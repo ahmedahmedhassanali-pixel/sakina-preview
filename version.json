@@ -1,7 +1,7 @@
 {
- "version": "1.4",
- "apk": "https://ahmedahmedhassanali-pixel.github.io/sakina-preview/apk/sakina-1.4.apk",
- "notes": "قراءة الصلاحيات الحقيقية + تشخيص كامل للصامت + إزالة كلمة المعاينة",
- "sha256": "646dad3b990475de9a502c6bd725f7cba8372b100859b228c2ea6dc8c8352006",
+ "version": "1.5",
+ "apk": "https://ahmedahmedhassanali-pixel.github.io/sakina-preview/apk/sakina-1.5.apk",
+ "notes": "كتم كامل بيصمّت الوسائط كمان ويرجّعها + استرجاع آمن لو التطبيق اتقفل",
+ "sha256": "cafbe195654526c138cdf04f6022fc1bbe242a5f9a0e655d685a4b679eaa6d7b",
  "size": 1000600
 }
