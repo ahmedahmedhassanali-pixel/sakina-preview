@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سَكينة للأذان — المعاينة التفاعلية</title>
+  <script src="./tailwind.js"></script>
+  <link rel="stylesheet" href="./cairo.css" />
+  <style>
+    /* Cairo font: ./cairo.css */
+
+    :root {
+      --background: #f7f8f7;
+      --foreground: #12211d;
+      --card: #ffffff;
+      --border: #e3e7e5;
+      --muted-foreground: #6b7a75;
+      --primary: #0e6b58;
+      --primary-foreground: #ffffff;
+      --gold: #b88a44;
+      --success: #0e6b58;
+      --danger: #b42318;
+    }
+    html, body { background: var(--background); }
+    body { font-family: 'Cairo', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif; }
+    * { -webkit-tap-highlight-color: transparent; }
+    button, select, input { font-family: inherit; }
+    @keyframes gentlePulse {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+    @keyframes waveBar {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1); }
+    }
+    .wave-bar {
+      transform-origin: bottom;
+      animation: waveBar 0.8s ease-in-out infinite;
+    }
+    .pulse-ring {
+      animation: gentlePulse 1.8s ease-in-out infinite;
+    }
+    .tab-btn[aria-selected="true"] {
+      background: var(--primary);
+      color: var(--primary-foreground);
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    @media (max-width: 480px) {
+      nav[role="tablist"] { flex-wrap: wrap !important; gap: 6px !important; }
+      .tab-btn { padding: 7px 10px !important; font-size: 12px !important; flex: 1 1 auto; text-align: center; }
+    }
+
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-4xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4">
+
+    <!-- Top Header / Simulated Device Status Bar -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0" style="background: rgba(14, 107, 88, 0.14); color: #0e6b58;">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12,2C11.45,2 11,2.45 11,3V4.17C8.26,4.78 6.13,6.92 5.42,9.62L4,10.5V20H2V22H22V20H20V10.5L18.58,9.62C17.87,6.92 15.74,4.78 13,4.17V3C13,2.45 12.55,2 12,2M12,6C14.76,6 17,8.24 17,11H7C7,8.24 9.24,6 12,6M6,13H18V20H14V16C14,14.9 13.1,14 12,14C10.9,14 10,14.9 10,16V20H6V13Z"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-lg font-bold leading-tight truncate">سَكينة للأذان — المعاينة التفاعلية</h1>
+          <p id="headerSubtitle" class="text-xs text-[var(--muted-foreground)] truncate">القاهرة، مصر • الهيئة المصرية العامة للمساحة</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="soundToggleBtn" type="button" class="px-3 py-1.5 rounded-full text-xs font-medium border border-[var(--border)] bg-[var(--background)] hover:opacity-90 flex items-center gap-1.5 transition">
+          <span id="soundIcon">🔊</span>
+          <span id="soundLabel">الصوت مفعّل</span>
+        </button>
+        <div id="deviceStateBadge" class="px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 border border-[var(--border)]" style="background: rgba(14, 107, 88, 0.12); color: var(--foreground);">
+          <span id="deviceStateDot" class="w-2.5 h-2.5 rounded-full" style="background: var(--success);"></span>
+          <span id="deviceStateText">وضع الرنين العادي</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="flex items-center gap-2 overflow-x-auto whitespace-nowrap pb-1" role="tablist">
+      <button role="tab" data-tab="home" aria-selected="true" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold border border-[var(--border)] bg-[var(--card)] transition">
+        الرئيسية والمحاكاة
+      </button>
+      <button role="tab" data-tab="settings" aria-selected="false" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold border border-[var(--border)] bg-[var(--card)] transition">
+        الإعدادات والمواقيت
+      </button>
+      <button role="tab" data-tab="log" aria-selected="false" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold border border-[var(--border)] bg-[var(--card)] transition">
+        الصلاحيات والسجل <span id="logCountBadge" class="text-xs opacity-80 mr-1">(0)</span>
+      </button>
+    </nav>
+
+    <!-- HOME TAB -->
+    <section id="tab-home" class="space-y-4">
+
+      <!-- Interactive 4-Stage Cycle Bar -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold">محاكاة دورة الأذان التلقائية</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">جرّب التسلسل الكامل كما يعمل في تطبيق الأندرويد الحقيقي</p>
+          </div>
+          <label class="flex items-center gap-2 text-xs text-[var(--muted-foreground)] cursor-pointer select-none">
+            <input id="fastSimToggle" type="checkbox" checked class="accent-[var(--primary)]" />
+            <span>تسريع الوقت (1 ثانية = 1 دقيقة في الصامت)</span>
+          </label>
+        </div>
+
+        <!-- 4 Stages -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div id="stage-prealert" class="stage-box rounded-xl border border-[var(--border)] p-2.5 text-center transition">
+            <div class="text-xs font-bold mb-0.5">1. تنبيه مسبق</div>
+            <div id="stagePreLabel" class="text-xs text-[var(--muted-foreground)]">قبل 15 دقيقة</div>
+          </div>
+          <div id="stage-takbeerat" class="stage-box rounded-xl border border-[var(--border)] p-2.5 text-center transition">
+            <div class="text-xs font-bold mb-0.5">2. نطق التكبيرات</div>
+            <div id="stageTakLabel" class="text-xs text-[var(--muted-foreground)]">وقت الأذان (4×)</div>
+          </div>
+          <div id="stage-silent" class="stage-box rounded-xl border border-[var(--border)] p-2.5 text-center transition">
+            <div class="text-xs font-bold mb-0.5">3. الوضع الصامت</div>
+            <div id="stageSilentLabel" class="text-xs text-[var(--muted-foreground)]">لمدة 20 د (قابلة للتحديث)</div>
+          </div>
+          <div id="stage-restored" class="stage-box rounded-xl border border-[var(--border)] p-2.5 text-center transition">
+            <div class="text-xs font-bold mb-0.5">4. إعادة الرنين</div>
+            <div class="text-xs text-[var(--muted-foreground)]">عودة تلقائية للوضع السابق</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button id="startFullSimBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">
+            ▶ ابدأ المحاكاة الكاملة
+          </button>
+          <button id="skipToTakbeerBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--background)] hover:opacity-90 transition">
+            تشغيل التكبيرات الآن
+          </button>
+          <button id="triggerSilentNowBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--background)] hover:opacity-90 transition">
+            تجربة الصامت مباشرة
+          </button>
+          <button id="resetSimBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:opacity-90 transition">
+            إيقاف / إعادة ضبط
+          </button>
+        </div>
+
+        <!-- Live Dynamic Banner (Pre-Alert / Takbeerat / Silent / Restored) -->
+        <div id="liveBanner" class="hidden rounded-xl border border-[var(--border)] p-4 space-y-3"></div>
+      </div>
+
+      <!-- Next Prayer Hero Card -->
+      <div class="rounded-2xl p-5 text-white space-y-2.5" style="background: linear-gradient(135deg, #0e6b58 0%, #094c3e 100%);">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="text-xs opacity-85">الصلاة القادمة</div>
+            <div id="nextPrayerName" class="text-xl font-bold">--</div>
+          </div>
+          <div class="text-left">
+            <div id="nextPrayerClock" class="text-lg font-bold tabular">--:--</div>
+            <div id="todayDateLabel" class="text-xs opacity-85">--</div>
+          </div>
+        </div>
+        <div id="nextPrayerCountdown" class="text-3xl sm:text-4xl font-bold tabular tracking-wide">--:--:--</div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs" style="color: #f3e2bb;">
+          <span id="nextPreAlertHint">التنبيه المسبق قبل 15 دقيقة</span>
+          <span id="nextSilentHint">مدة الصامت: 20 دقيقة</span>
+        </div>
+      </div>
+
+      <!-- Prayer Times Schedule List -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold">مواقيت الصلاة اليوم</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">اضغط على أي صلاة لتخصيص التنبيه أو التكبيرات أو مدة الصامت</p>
+          </div>
+          <span id="fridayBadge" class="hidden text-xs font-semibold px-2.5 py-1 rounded-full" style="background: rgba(184, 138, 68, 0.16); color: #b88a44;">
+            اليوم جمعة — مدة مخصصة لصلاة الجمعة
+          </span>
+        </div>
+        <div id="prayersList" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- SETTINGS TAB -->
+    <section id="tab-settings" class="hidden space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+        <!-- Alert & Silent Durations -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-4">
+          <h2 class="text-base font-bold">التنبيه والوضع الصامت</h2>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-sm">
+              <label for="preAlertRange" class="font-medium">التنبيه قبل الأذان</label>
+              <span id="preAlertValue" class="font-bold text-[var(--primary)] tabular">15 دقيقة</span>
+            </div>
+            <input id="preAlertRange" type="range" min="1" max="30" step="1" value="15" class="w-full accent-[var(--primary)]" />
+            <div class="flex flex-wrap gap-1.5" id="preAlertChips"></div>
+          </div>
+
+          <div class="border-t border-[var(--border)] pt-3 space-y-2">
+            <div class="flex items-center justify-between text-sm">
+              <label for="globalSilentRange" class="font-medium">مدة الصامت الافتراضية</label>
+              <span id="globalSilentValue" class="font-bold text-[var(--primary)] tabular">20 دقيقة</span>
+            </div>
+            <input id="globalSilentRange" type="range" min="5" max="60" step="1" value="20" class="w-full accent-[var(--primary)]" />
+            <div class="flex flex-wrap gap-1.5" id="globalSilentChips"></div>
+          </div>
+
+          <div class="border-t border-[var(--border)] pt-3 space-y-2">
+            <div class="flex items-center justify-between text-sm">
+              <label for="fridaySilentRange" class="font-medium">مدة الصامت لصلاة الجمعة</label>
+              <span id="fridaySilentValue" class="font-bold text-[var(--primary)] tabular">45 دقيقة</span>
+            </div>
+            <input id="fridaySilentRange" type="range" min="15" max="90" step="5" value="45" class="w-full accent-[var(--primary)]" />
+          </div>
+
+          <label class="border-t border-[var(--border)] pt-3 flex items-center justify-between gap-3 text-sm cursor-pointer">
+            <span>إعادة الرنين تلقائياً بعد انتهاء المدة</span>
+            <input id="autoRestoreToggle" type="checkbox" checked class="w-4 h-4 accent-[var(--primary)]" />
+          </label>
+        </div>
+
+        <!-- Location & Calculation -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-4">
+          <h2 class="text-base font-bold">الموقع وطريقة الحساب</h2>
+
+          <div class="space-y-2">
+            <label for="citySelect" class="text-sm font-medium block">المدينة</label>
+            <div class="flex gap-2">
+              <select id="citySelect" class="flex-1 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] px-3 py-2 text-sm"></select>
+              <button id="gpsBtn" type="button" class="px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-semibold hover:opacity-90 shrink-0">
+                تحديد GPS
+              </button>
+            </div>
+            <p id="gpsStatus" class="text-xs text-[var(--muted-foreground)]"></p>
+          </div>
+
+          <div class="space-y-2">
+            <label for="methodSelect" class="text-sm font-medium block">طريقة حساب المواقيت</label>
+            <select id="methodSelect" class="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] px-3 py-2 text-sm">
+              <option value="EGYPT">الهيئة المصرية العامة للمساحة (مصر - الافتراضي)</option>
+              <option value="UMM_AL_QURA">أم القرى (مكة المكرمة)</option>
+              <option value="MWL">رابطة العالم الإسلامي</option>
+              <option value="KARACHI">جامعة العلوم الإسلامية بكراتشي</option>
+              <option value="ISNA">الجمعية الإسلامية لأمريكا الشمالية</option>
+            </select>
+          </div>
+
+          <div class="space-y-2">
+            <span class="text-sm font-medium block">مذهب حساب صلاة العصر</span>
+            <div class="flex gap-2">
+              <button type="button" data-asr="STANDARD" class="asr-btn flex-1 px-3 py-2 rounded-xl border border-[var(--border)] text-xs font-semibold">شافعي / مالكي / حنبلي</button>
+              <button type="button" data-asr="HANAFI" class="asr-btn flex-1 px-3 py-2 rounded-xl border border-[var(--border)] text-xs font-semibold">حنفي</button>
+            </div>
+          </div>
+
+          <div class="border-t border-[var(--border)] pt-3 space-y-2">
+            <span class="text-sm font-medium block">نوع الصامت التلقائي</span>
+            <div class="space-y-1.5" id="silentModeRadios"></div>
+          </div>
+
+          <div class="border-t border-[var(--border)] pt-3 space-y-2">
+            <div class="flex items-center justify-between text-sm">
+              <label for="takbeerCount" class="font-medium">عدد التكبيرات وقت الأذان</label>
+              <span id="takbeerCountVal" class="font-bold text-[var(--primary)] tabular">4 مرات</span>
+            </div>
+            <input id="takbeerCount" type="range" min="2" max="8" step="1" value="4" class="w-full accent-[var(--primary)]" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PERMISSIONS & LOG TAB -->
+    <section id="tab-log" class="hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+        <h2 class="text-base font-bold">صلاحيات أندرويد اللازمة للتشغيل الحقيقي في الخلفية</h2>
+        <p class="text-xs text-[var(--muted-foreground)]">هذه القائمة مفعّلة فعلياً داخل مشروع الأندرويد (Kotlin) للتحكم الحقيقي بوضع الرنين والمنبهات الدقيقة.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
+          <div class="rounded-xl border border-[var(--border)] p-3 flex items-start gap-2.5">
+            <span class="text-base" style="color: var(--success);">✓</span>
+            <div>
+              <div class="font-semibold text-xs">عدم الإزعاج (Do Not Disturb)</div>
+              <div class="text-xs text-[var(--muted-foreground)]">لكتم الصوت تلقائياً ثم استعادة وضع الرنين السابق.</div>
+            </div>
+          </div>
+          <div class="rounded-xl border border-[var(--border)] p-3 flex items-start gap-2.5">
+            <span class="text-base" style="color: var(--success);">✓</span>
+            <div>
+              <div class="font-semibold text-xs">المنبهات الدقيقة (Exact Alarms)</div>
+              <div class="text-xs text-[var(--muted-foreground)]">لتنفيذ التنبيه قبل 15 دقيقة والأذان وإعادة الرنين في الثانية المحددة.</div>
+            </div>
+          </div>
+          <div class="rounded-xl border border-[var(--border)] p-3 flex items-start gap-2.5">
+            <span class="text-base" style="color: var(--success);">✓</span>
+            <div>
+              <div class="font-semibold text-xs">خدمة الصوت في المقدمة (Foreground Service)</div>
+              <div class="text-xs text-[var(--muted-foreground)]">لنطق التكبيرات بأمان حتى عند قفل الشاشة.</div>
+            </div>
+          </div>
+          <div class="rounded-xl border border-[var(--border)] p-3 flex items-start gap-2.5">
+            <span class="text-base" style="color: var(--success);">✓</span>
+            <div>
+              <div class="font-semibold text-xs">إعادة الجدولة بعد إعادة التشغيل (Boot Receiver)</div>
+              <div class="text-xs text-[var(--muted-foreground)]">يحافظ على كل التنبيهات بعد إعادة تشغيل الهاتف أو تغيير الوقت.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold">سجل الأحداث المباشر</h2>
+          <button id="clearLogBtn" type="button" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)]">مسح السجل</button>
+        </div>
+        <div id="activityLogList" class="space-y-2 text-sm">
+          <p class="text-xs text-[var(--muted-foreground)] py-4 text-center">لا توجد أحداث بعد — اضغط «ابدأ المحاكاة الكاملة» لتجربة الدورة الآن.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Per-Prayer Customize Modal -->
+  <div id="prayerModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background: rgba(0,0,0,0.45);">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 w-full max-w-md space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 id="modalTitle" class="text-base font-bold">إعدادات الصلاة</h3>
+        <button id="modalCloseBtn" type="button" class="text-sm text-[var(--muted-foreground)] hover:text-[var(--foreground)]">✕</button>
+      </div>
+      <div class="space-y-3 text-sm">
+        <label class="flex items-center justify-between cursor-pointer">
+          <span>التنبيه قبل الأذان</span>
+          <input id="modalPreAlert" type="checkbox" class="w-4 h-4 accent-[var(--primary)]" />
+        </label>
+        <label class="flex items-center justify-between cursor-pointer">
+          <span>نطق التكبيرات وقت الأذان</span>
+          <input id="modalTakbeer" type="checkbox" class="w-4 h-4 accent-[var(--primary)]" />
+        </label>
+        <label class="flex items-center justify-between cursor-pointer">
+          <span>تفعيل الصامت تلقائياً</span>
+          <input id="modalAutoSilent" type="checkbox" class="w-4 h-4 accent-[var(--primary)]" />
+        </label>
+        <div class="border-t border-[var(--border)] pt-3 space-y-2">
+          <label class="flex items-center justify-between cursor-pointer">
+            <span>تخصيص مدة الصامت لهذه الصلاة</span>
+            <input id="modalUseCustom" type="checkbox" class="w-4 h-4 accent-[var(--primary)]" />
+          </label>
+          <div id="modalCustomWrap" class="hidden space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span>المدة المخصصة</span>
+              <span id="modalCustomVal" class="font-bold text-[var(--primary)]">20 دقيقة</span>
+            </div>
+            <input id="modalCustomRange" type="range" min="1" max="90" step="1" value="20" class="w-full accent-[var(--primary)]" />
+          </div>
+        </div>
+        <div class="border-t border-[var(--border)] pt-3 space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span>تعديل يدوي للوقت (بالدقائق)</span>
+            <span id="modalOffsetVal" class="font-bold tabular">0</span>
+          </div>
+          <input id="modalOffsetRange" type="range" min="-15" max="15" step="1" value="0" class="w-full accent-[var(--primary)]" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="modalCancelBtn" type="button" class="px-4 py-2 rounded-xl border border-[var(--border)] text-xs font-semibold">إلغاء</button>
+        <button id="modalSaveBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">حفظ</button>
+      </div>
+    </div>
+  </div>
+  <script src="./adhan.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
