@@ -1,7 +1,7 @@
 {
- "version": "1.0",
- "apk": "https://ahmedahmedhassanali-pixel.github.io/sakina-preview/apk/sakina-1.0.apk",
- "notes": "أول نسخة",
- "sha256": "d56935f94347fd908d4ef2bcd9e7703fb58680b9c90cc4610d014c7f5ce3ef71",
- "size": 279576
+ "version": "1.1",
+ "apk": "https://ahmedahmedhassanali-pixel.github.io/sakina-preview/apk/sakina-1.1.apk",
+ "notes": "إصلاح الكراش + الصامت عبر سياسة عدم الإزعاج + طلب الصلاحيات عند أول تشغيل",
+ "sha256": "4ae6aa8af256aafca22af780f0755cea17236eee072ed30cba94dbcfc60b7664",
+ "size": 283672
 }
