@@ -1,7 +1,7 @@
 {
- "version": "1.5",
- "apk": "https://ahmedahmedhassanali-pixel.github.io/sakina-preview/apk/sakina-1.5.apk",
- "notes": "كتم كامل بيصمّت الوسائط كمان ويرجّعها + استرجاع آمن لو التطبيق اتقفل",
- "sha256": "cafbe195654526c138cdf04f6022fc1bbe242a5f9a0e655d685a4b679eaa6d7b",
+ "version": "1.7",
+ "apk": "https://ahmedahmedhassanali-pixel.github.io/sakina-preview/apk/sakina-1.7.apk",
+ "notes": "تجربة صامت دقيقتين بوقت حقيقي + الصامت بتصفير صوت الرنين وقراءة تأكيد بعد ثانيتين وستة",
+ "sha256": "91c475e1f58c059c437253fd2db9b23a9707453b7d34e5f9649ab7c0d4066989",
  "size": 1000600
 }
