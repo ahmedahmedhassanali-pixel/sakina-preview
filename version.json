@@ -1,7 +1,7 @@
 {
  "version": "2.0.2",
  "apk": "https://ahmedahmedhassanali-pixel.github.io/sakina-preview/apk/sakina-2.0.apk",
- "notes": "إصلاح قفل التطبيق أول ما يفتح: رجّعت بداية التشغيل زي 1.9 + حماية كل خطوة + رسالة قصيرة بدل القفل",
- "sha256": "f5e161c58e0f29e5390b982bceb9a7d1adb6b461687a23f87301403b53401324",
+ "notes": "إصلاح قفل التطبيق أول ما يفتح + حماية كل خطوات الفتح والصامت والرجوع",
+ "sha256": "ac6ceb075f86f71d178ee25af0d1468913453c93abecfa1627f6c62a99dc51a3",
  "size": 2688369
 }
