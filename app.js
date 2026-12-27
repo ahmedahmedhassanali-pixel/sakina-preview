@@ -50,6 +50,15 @@
     { id: 'vibrate', label: 'اهتزاز فقط', desc: 'إيقاف الرنين وإبقاء الاهتزاز' }
   ];
 
+  var ADHANS = [
+    { id: 'a1', src: './adhan/adhan1.mp3', name: 'الشيخ صباح فخري', license: '', dur: '1:26' },
+    { id: 'a2', src: './adhan/adhan2.mp3', name: 'الشيخ عاقب عزيز', license: '', dur: '2:38' },
+    { id: 'a3', src: './adhan/adhan3.mp3', name: 'أذان ٣', license: 'ملكية عامة', dur: '2:34' },
+    { id: 'a4', src: './adhan/adhan4.mp3', name: 'أذان ٤', license: 'ملكية عامة', dur: '0:42' }
+  ];
+
+  var LS_KEY = 'sakina.preview.v1';
+
   var FALLBACK_TIMES = { fajr: [5, 12], dhuhr: [11, 55], asr: [14, 52], maghrib: [17, 18], isha: [18, 36] };
 
   /* ---------- الحالة ---------- */
@@ -65,6 +74,8 @@
     takbeerCount: 4,
     fastSim: true,
     soundOn: true,
+    adhan: 'a1',
+    customName: '',
     perPrayer: {}
   };
   PRAYERS.forEach(function (p) {
@@ -110,6 +121,51 @@
   function isFriday(d) { return d.getDay() === 5; }
   function dateLabel(d) {
     return AR_DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + AR_MONTHS[d.getMonth()] + ' ' + d.getFullYear();
+  }
+
+  /* ---------- حفظ الإعدادات ---------- */
+  function saveState() {
+    try {
+      localStorage.setItem(LS_KEY, JSON.stringify({
+        preAlert: state.preAlert, silentDur: state.silentDur, fridayDur: state.fridayDur,
+        autoRestore: state.autoRestore, city: state.city, method: state.method, asr: state.asr,
+        silentMode: state.silentMode, takbeerCount: state.takbeerCount, soundOn: state.soundOn,
+        adhan: state.adhan, customName: state.customName, perPrayer: state.perPrayer
+      }));
+    } catch (e) { }
+  }
+
+  function loadState() {
+    var saved;
+    try { saved = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); } catch (e) { saved = null; }
+    if (!saved) return;
+    var numeric = ['preAlert', 'silentDur', 'fridayDur', 'takbeerCount'];
+    numeric.forEach(function (k) {
+      var v = parseInt(saved[k], 10);
+      if (!isNaN(v) && v > 0) state[k] = v;
+    });
+    if (typeof saved.autoRestore === 'boolean') state.autoRestore = saved.autoRestore;
+    if (typeof saved.soundOn === 'boolean') state.soundOn = saved.soundOn;
+    if (saved.city) {
+      for (var i = 0; i < CITIES.length; i++) if (CITIES[i].id === saved.city) state.city = saved.city;
+    }
+    if (saved.method && METHODS[saved.method]) state.method = saved.method;
+    if (saved.asr === 'HANAFI' || saved.asr === 'STANDARD') state.asr = saved.asr;
+    if (saved.silentMode) {
+      for (var m = 0; m < SILENT_MODES.length; m++) if (SILENT_MODES[m].id === saved.silentMode) state.silentMode = saved.silentMode;
+    }
+    if (saved.adhan === 'custom') { state.adhan = 'custom'; state.customName = saved.customName || ''; }
+    else if (saved.adhan) { for (var a = 0; a < ADHANS.length; a++) if (ADHANS[a].id === saved.adhan) state.adhan = saved.adhan; }
+    if (saved.perPrayer) {
+      PRAYERS.forEach(function (p) {
+        var v = saved.perPrayer[p.key];
+        if (!v) return;
+        var cfg = state.perPrayer[p.key];
+        ['preAlert', 'takbeer', 'autoSilent', 'useCustom'].forEach(function (k) { if (typeof v[k] === 'boolean') cfg[k] = v[k]; });
+        var cd = parseInt(v.customDur, 10); if (!isNaN(cd) && cd > 0) cfg.customDur = cd;
+        var off = parseInt(v.offset, 10); if (!isNaN(off)) cfg.offset = off;
+      });
+    }
   }
 
   /* ---------- حساب المواقيت ---------- */
@@ -250,6 +306,20 @@
       $('soundIcon').textContent = state.soundOn ? '🔊' : '🔇';
       $('soundLabel').textContent = state.soundOn ? 'الصوت مفعّل' : 'الصوت مكتوم';
       addLog(state.soundOn ? 'تفعيل الصوت' : 'كتم الصوت', 'info');
+      saveState();
+    });
+
+    $('pickAdhanBtn').addEventListener('click', function () { $('adhanFile').click(); });
+    $('adhanFile').addEventListener('change', function () {
+      var f = this.files && this.files[0];
+      if (!f) return;
+      if (customUrl) { try { URL.revokeObjectURL(customUrl); } catch (e) { } }
+      customUrl = URL.createObjectURL(f);
+      state.adhan = 'custom';
+      state.customName = f.name;
+      addLog('تم اختيار ملف أذان من الموبايل: ' + f.name, 'ok');
+      renderAdhanList();
+      saveState();
     });
 
     $('gpsBtn').addEventListener('click', function () {
@@ -373,6 +443,8 @@
     });
     $('fastSimToggle').checked = state.fastSim;
     $('autoRestoreToggle').checked = state.autoRestore;
+    $('soundIcon').textContent = state.soundOn ? '🔊' : '🔇';
+    $('soundLabel').textContent = state.soundOn ? 'الصوت مفعّل' : 'الصوت مكتوم';
   }
 
   /* ---------- الرسم ---------- */
@@ -388,6 +460,8 @@
     renderPrayers();
     renderNext();
     renderBanner();
+    renderAdhanList();
+    saveState();
   }
 
   function renderPrayers() {
@@ -426,6 +500,101 @@
     $('todayDateLabel').textContent = dateLabel(now);
     $('nextPrayerCountdown').textContent = hms(nx.at.getTime() - now.getTime());
     $('nextSilentHint').textContent = 'مدة الصامت: ' + durLabel(silentDurationFor(nx.key, now));
+  }
+
+  /* ---------- صوت الأذان ---------- */
+  var adhanAudio = null;
+  var customUrl = '';
+  var playingId = null;
+
+  function adhanById(id) {
+    for (var i = 0; i < ADHANS.length; i++) if (ADHANS[i].id === id) return ADHANS[i];
+    return null;
+  }
+
+  function adhanSrc(id) {
+    if (id === 'custom') return customUrl;
+    var a = adhanById(id);
+    return a ? a.src : '';
+  }
+
+  function adhanName(id) {
+    if (id === 'custom') return state.customName || 'ملف من الموبايل';
+    var a = adhanById(id);
+    return a ? a.name : '';
+  }
+
+  function adhanRow(id, name, meta, selected) {
+    var playLabel = (playingId === id) ? '⏸' : '▶';
+    return '<div data-adhan="' + id + '" class="flex items-center gap-2 rounded-xl border px-2.5 py-2 cursor-pointer ' +
+      (selected ? 'border-[var(--primary)]' : 'border-[var(--border)]') + '">' +
+      '<button type="button" data-play="' + id + '" class="w-9 h-9 rounded-full border border-[var(--border)] flex items-center justify-center text-sm shrink-0">' + playLabel + '</button>' +
+      '<div class="min-w-0 flex-1"><div class="text-sm font-semibold truncate">' + name + '</div>' +
+      '<div class="text-[10px] text-[var(--muted-foreground)] truncate">' + meta + '</div></div>' +
+      (selected ? '<span class="text-base font-bold shrink-0" style="color:var(--primary)">✓</span>' : '') +
+      '</div>';
+  }
+
+  function renderAdhanList() {
+    var box = $('adhanList');
+    if (!box) return;
+    var rows = ADHANS.map(function (a) {
+      return adhanRow(a.id, a.name, (a.license ? a.license + ' · ' : '') + a.dur, a.id === state.adhan);
+    }).join('');
+    var customMeta = customUrl
+      ? (state.customName || 'ملف من الموبايل') + ' · محمّل'
+      : (state.customName ? state.customName + ' — اختاره تاني' : 'mp3 من الموبايل');
+    rows += adhanRow('custom', 'ملف من الموبايل', customMeta, state.adhan === 'custom');
+    box.innerHTML = rows;
+    Array.prototype.forEach.call(box.querySelectorAll('[data-play]'), function (b) {
+      b.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        playAdhanPreview(b.getAttribute('data-play'));
+      });
+    });
+    Array.prototype.forEach.call(box.querySelectorAll('[data-adhan]'), function (row) {
+      row.addEventListener('click', function () { pickAdhan(row.getAttribute('data-adhan')); });
+    });
+  }
+
+  function pickAdhan(id) {
+    if (id === 'custom' && !customUrl) { $('adhanFile').click(); return; }
+    state.adhan = id;
+    addLog('تم اختيار صوت الأذان: ' + adhanName(id), 'ok');
+    renderAdhanList();
+    saveState();
+  }
+
+  function playAdhanPreview(id) {
+    var src = adhanSrc(id);
+    if (!src) { $('adhanFile').click(); return; }
+    if (!adhanAudio) {
+      adhanAudio = new Audio();
+      adhanAudio.addEventListener('ended', function () { playingId = null; renderAdhanList(); });
+    }
+    if (playingId === id) {
+      adhanAudio.pause();
+      try { adhanAudio.currentTime = 0; } catch (e) { }
+      playingId = null;
+      renderAdhanList();
+      return;
+    }
+    try {
+      adhanAudio.pause();
+      adhanAudio.src = src;
+      playingId = id;
+      var pr = adhanAudio.play();
+      if (pr && pr.catch) pr.catch(function () { playingId = null; renderAdhanList(); });
+      addLog('تجربة سماع الأذان: ' + adhanName(id), 'info');
+    } catch (e) { playingId = null; }
+    renderAdhanList();
+  }
+
+  function stopAdhanPreview() {
+    if (adhanAudio && playingId) {
+      try { adhanAudio.pause(); adhanAudio.currentTime = 0; } catch (e) { }
+      playingId = null;
+    }
   }
 
   /* ---------- المودال ---------- */
@@ -477,6 +646,7 @@
 
   /* ---------- التابات ---------- */
   function showTab(name) {
+    if (name !== 'settings') stopAdhanPreview();
     ['home', 'settings', 'log'].forEach(function (t) {
       var sec = $('tab-' + t);
       if (sec) sec.classList.toggle('hidden', t !== name);
@@ -534,6 +704,7 @@
   }
   function stopSound() {
     if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+    stopAdhanPreview();
   }
 
   /* ---------- محاكاة الدورة ---------- */
@@ -705,6 +876,7 @@
 
   /* ---------- الإقلاع ---------- */
   function init() {
+    loadState();
     buildStatic();
     renderAll();
     renderDeviceBadge();
