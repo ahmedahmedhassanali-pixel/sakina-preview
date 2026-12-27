@@ -1,7 +1,7 @@
 {
- "version": "2.0",
+ "version": "2.0.1",
  "apk": "https://ahmedahmedhassanali-pixel.github.io/sakina-preview/apk/sakina-2.0.apk",
- "notes": "صوت الرجوع + إصلاح رجوع الصوت من الصامت على MIUI + شاشة إذن البطارية",
- "sha256": "fee339c2348a45bcc5f4be2efec48a695d6a0e2311ce97a2e181f11fbae996e9",
- "size": 2680177
+ "notes": "إصلاح فصل التطبيق وقت الرجوع + تشخيص مسار الرجوع + صوت الرجوع",
+ "sha256": "2eda4ea7bc02b338835f750219fe466796c2d9e95f53b624de7298e5df76efb4",
+ "size": 2684273
 }
