@@ -1,7 +1,7 @@
 {
- "version": "1.9",
- "apk": "https://ahmedahmedhassanali-pixel.github.io/sakina-preview/apk/sakina-1.9.apk",
- "notes": "٤ أذانات للاختيار + ملف من الموبايل + إصلاح إرجاع الصوت",
- "sha256": "496956be3f66136d2fd5406e92839243867312f0dfd516b249f85adc7610c8e9",
- "size": 2692441
+ "version": "2.0",
+ "apk": "https://ahmedahmedhassanali-pixel.github.io/sakina-preview/apk/sakina-2.0.apk",
+ "notes": "صوت الرجوع + إصلاح رجوع الصوت من الصامت على MIUI + شاشة إذن البطارية",
+ "sha256": "fee339c2348a45bcc5f4be2efec48a695d6a0e2311ce97a2e181f11fbae996e9",
+ "size": 2680177
 }
