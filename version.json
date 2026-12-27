@@ -1,7 +1,7 @@
 {
  "version": "2.0.1",
  "apk": "https://ahmedahmedhassanali-pixel.github.io/sakina-preview/apk/sakina-2.0.apk",
- "notes": "إصلاح فصل التطبيق وقت الرجوع + تشخيص مسار الرجوع + صوت الرجوع",
- "sha256": "2eda4ea7bc02b338835f750219fe466796c2d9e95f53b624de7298e5df76efb4",
- "size": 2684273
+ "notes": "أذان واحد بملفك + إصلاح فصل التطبيق وقت الرجوع + صوت الرجوع + شاشة إذن البطارية",
+ "sha256": "78f6eb38dffa848be5246024b76c4e6edefdaee1acaab1d84cdefa85ca38f2c3",
+ "size": 722104
 }
