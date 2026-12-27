@@ -1,7 +1,7 @@
 {
- "version": "2.0.1",
+ "version": "2.0.2",
  "apk": "https://ahmedahmedhassanali-pixel.github.io/sakina-preview/apk/sakina-2.0.apk",
- "notes": "رجوع الأذانات الأربعة + إصلاح فصل التطبيق وقت الرجوع والمعاينة + صوت الرجوع + شاشة إذن البطارية",
- "sha256": "fe69331e02ab9107adeea4a9c6856e84aecdf2bc884ec65cd9682d2776df5f8d",
+ "notes": "إصلاح قفل التطبيق أول ما يفتح: رجّعت بداية التشغيل زي 1.9 + حماية كل خطوة + رسالة قصيرة بدل القفل",
+ "sha256": "f5e161c58e0f29e5390b982bceb9a7d1adb6b461687a23f87301403b53401324",
  "size": 2688369
 }
