@@ -1,7 +1,7 @@
 {
- "version": "1.9.1",
- "apk": "https://ahmedahmedhassanali-pixel.github.io/sakina-preview/apk/sakina-1.9c.apk",
- "notes": "إصلاح رجوع الصوت بعد الصامت",
- "sha256": "d45e8ca6df64e0f08589beb5cebc17e829367fbfe87217df5c96b87cf133af64",
+ "version": "1.9.2",
+ "apk": "https://ahmedahmedhassanali-pixel.github.io/sakina-preview/apk/sakina-1.9d.apk",
+ "notes": "إصلاح قفل التطبيق وقت الأذان (إشعار الخدمة) + رجوع الصوت بعد الصامت",
+ "sha256": "4435ed7fbb514cd0f3e5f6547c25c44be4cad82d1c1231d9336e19a46c7cf807",
  "size": 2692441
 }
